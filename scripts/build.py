@@ -53,7 +53,7 @@ def grid(items,prefix=''):
 home=source.replace('<!-- NOTES:START --><!-- NOTES:END -->','<!-- NOTES:START -->'+grid(posts[:3],'blog/')+'<!-- NOTES:END -->')
 (out/'index.html').write_text(home,encoding='utf-8')
 THEME='''<script>(()=>{const r=document.documentElement,b=document.getElementById('theme');function sync(){b.textContent=r.dataset.theme==='dark'?'☀':'◐';b.setAttribute('aria-label',r.dataset.theme==='dark'?'Switch to light theme':'Switch to dark theme')}sync();b.onclick=()=>{r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('banta-theme',r.dataset.theme)}catch(e){}sync()}})();</script>'''
-INIT="<script>try{let t=localStorage.getItem('banta-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>"
+INIT = re.search(r"<script>try\{let t=localStorage\.getItem\('banta-theme'\);.*?</script>", source, re.S).group(0)
 def page(title, summary, canonical, rel, content, draft=False):
     navbrand=brand.replace('href="#top"',f'href="{rel}index.html"')
     robots='<meta name="robots" content="noindex,nofollow">' if draft else ''
