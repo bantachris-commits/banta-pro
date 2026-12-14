@@ -74,5 +74,15 @@ for p in posts:
     item=ET.SubElement(ch,'item'); url=BASE+'blog/'+p['slug']+'/'
     for k,v in [('title',p['title']),('link',url),('guid',url),('description',p['summary']),('pubDate',format_datetime(datetime.combine(p['date'],datetime.min.time(),tzinfo=timezone.utc)))]: ET.SubElement(item,k).text=v
 ET.ElementTree(rss).write(out/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
+# Add analytics once to every production HTML page, not local previews.
+if args.output == 'dist':
+    beacon = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"7c99b3ed2e524697934e9dd4838ebf14\"}'></script><!-- End Cloudflare Web Analytics -->"
+    for html_file in out.rglob('*.html'):
+        html = html_file.read_text(encoding='utf-8')
+        if 'static.cloudflareinsights.com/beacon.min.js' in html:
+            continue
+        if '</body>' not in html:
+            raise ValueError(f'{html_file}: missing closing body tag')
+        html_file.write_text(html.replace('</body>', beacon + '\n</body>', 1), encoding='utf-8')
 (out/'.nojekyll').touch()
 print(f'Built {len(posts)} notes to {out.name}/ ({sum(p["draft"] for p in posts)} drafts)')
