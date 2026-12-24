@@ -4,7 +4,7 @@ date: "2026-12-23"
 slug: eyelids-and-talking-parrots
 tags: [Animatronics, AI, 3D Printing]
 summary: "A battle with two 3D-printed eyelids, and plans for an interactive AI assistant and a talking parrot."
-status: draft
+status: published
 ---
 
 I'm currently battling my Creality 3D printer to get a set of animatronic eyes printed. Two of the eyelids are proving particularly stubborn, but I'm still battling away.
