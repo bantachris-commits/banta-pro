@@ -54,10 +54,11 @@ home=source.replace('<!-- NOTES:START --><!-- NOTES:END -->','<!-- NOTES:START -
 (out/'index.html').write_text(home,encoding='utf-8')
 THEME='''<script>(()=>{const r=document.documentElement,b=document.getElementById('theme');function sync(){b.textContent=r.dataset.theme==='dark'?'☀':'◐';b.setAttribute('aria-label',r.dataset.theme==='dark'?'Switch to light theme':'Switch to dark theme')}sync();b.onclick=()=>{r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('banta-theme',r.dataset.theme)}catch(e){}sync()}})();</script>'''
 INIT = re.search(r"<script>try\{let t=localStorage\.getItem\('banta-theme'\);.*?</script>", source, re.S).group(0)
-def page(title, summary, canonical, rel, content, draft=False):
+def page(title, summary, canonical, rel, content, draft=False, head='', shell=True):
     navbrand=brand.replace('href="#top"',f'href="{rel}index.html"')
+    body=f'<div class="blog-shell">{content}</div>' if shell else content
     robots='<meta name="robots" content="noindex,nofollow">' if draft else ''
-    return f'''<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} | Banta.pro</title><meta name="description" content="{E(summary)}">{robots}<link rel="canonical" href="{E(canonical)}">{favicon}<link rel="alternate" type="application/rss+xml" title="Notes &amp; ramblings" href="{rel}blog/feed.xml">{INIT}<style>{style}</style></head><body><header class="header"><nav class="wrap nav" aria-label="Main navigation">{navbrand}<div class="nav-actions"><a class="nav-connect" href="{rel}index.html">Home</a><a class="nav-connect" href="{rel}blog/index.html">Notes</a><button class="theme" id="theme" aria-label="Toggle color theme">◐</button></div></nav></header><main class="wrap"><div class="blog-shell">{content}</div></main><footer class="footer"><div class="wrap"><span>© Chris Banta · Views are my own.</span><span>Built with curiosity, coffee, and a few million AI monkeys.</span></div></footer>{THEME}</body></html>'''
+    return f'''<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} | Banta.pro</title><meta name="description" content="{E(summary)}">{robots}<link rel="canonical" href="{E(canonical)}">{favicon}<link rel="alternate" type="application/rss+xml" title="Notes &amp; ramblings" href="{rel}blog/feed.xml">{head}{INIT}<style>{style}</style></head><body><header class="header"><nav class="wrap nav" aria-label="Main navigation">{navbrand}<div class="nav-actions"><a class="nav-connect" href="{rel}index.html">Home</a><a class="nav-connect" href="{rel}blog/index.html">Notes</a><button class="theme" id="theme" aria-label="Toggle color theme">◐</button></div></nav></header><main class="wrap">{body}</main><footer class="footer"><div class="wrap"><span>© Chris Banta · Views are my own.</span><span>Built with curiosity, coffee, and a few million AI monkeys.</span></div></footer>{THEME}</body></html>'''
 search='''<label for="note-search" class="micro">Find a note</label><br><input class="blog-filter" id="note-search" type="search" placeholder="Search topics or projects…"><p id="no-results" hidden>No matching notes.</p><script>document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('note-search'),c=[...document.querySelectorAll('.note-card')],n=document.getElementById('no-results');i.addEventListener('input',()=>{c.forEach(x=>x.hidden=!x.dataset.search.toLowerCase().includes(i.value.trim().toLowerCase()));n.hidden=c.some(x=>!x.hidden)})})</script>''' if posts else ''
 archive='<a class="blog-back" href="../index.html#notes">← Back to Banta.pro</a><div class="section-index" style="margin-top:25px">The blog</div><h1>Notes &amp; ramblings.</h1><p class="intro">Current projects, experiments, security thoughts and the occasional dad joke. Not everything needs to be a polished case study.</p>'+search+grid(posts)+'<div class="notes-bottom"><a class="btn" href="feed.xml">RSS feed ↗</a></div>'
 (out/'blog/index.html').write_text(page('Notes & ramblings','A running log of current projects and thoughts.',BASE+'blog/','../',archive,args.include_drafts),encoding='utf-8')
@@ -67,6 +68,19 @@ for p in posts:
     tags=''.join(f'<span>{E(t)}</span>' for t in p['tags'])
     content=f'<a class="blog-back" href="../index.html">← All notes</a>{banner}<h1>{E(p["title"])}</h1><div class="article-meta">Chris Banta · <time datetime="{p["date"]}">{p["date"].strftime("%B %d, %Y")}</time></div><div class="tags">{tags}</div><article class="article-body">{p["body"]}</article><div class="notes-bottom"><a class="btn" href="../index.html">← More notes</a></div>'
     (folder/'index.html').write_text(page(p['title'],p['summary'],BASE+'blog/'+p['slug']+'/','../../',content,p['draft']),encoding='utf-8')
+# Standalone project pages: pages/<slug>.html, written as HTML with the same front matter style as posts.
+# {{include:file}} drops in another file from pages/, escaped for use inside an attribute.
+for f in sorted((ROOT/'pages').glob('*.html')):
+    slug=f.stem; match=re.fullmatch(r'---\s*\n(.*?)\n---\s*\n(.*)',f.read_text(encoding='utf-8'),re.S)
+    if not match: raise ValueError(f'{f.name}: expected YAML front matter')
+    p=yaml.safe_load(match[1])
+    if slug=='blog' or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug): raise ValueError(f'{f.name}: invalid slug')
+    if not isinstance(p,dict) or not all(isinstance(p.get(k),str) and p[k].strip() for k in ('title','summary')): raise ValueError(f'{f.name}: missing title or summary')
+    content=re.sub(r'\{\{include:([a-z0-9.-]+)\}\}',lambda m:E((ROOT/'pages'/m[1]).read_text(encoding='utf-8').strip()),match[2])
+    url=BASE+slug+'/'; folder=out/slug; folder.mkdir(exist_ok=True)
+    head=''.join(f'<meta property="og:{k}" content="{E(v)}">' for k,v in [('title',p['title']),('description',p['summary']),('type','website'),('url',url)])
+    if (folder/'share.png').exists(): head+=f'<meta property="og:image" content="{E(url)}share.png"><meta name="twitter:card" content="summary_large_image">'
+    (folder/'index.html').write_text(page(p['title'],p['summary'],url,'../',content,head=head,shell=False),encoding='utf-8')
 rss=ET.Element('rss',version='2.0'); ch=ET.SubElement(rss,'channel')
 for k,v in [('title','Banta.pro — Notes & ramblings'),('link',BASE+'blog/'),('description','Current projects and thoughts from Chris Banta.')]: ET.SubElement(ch,k).text=v
 for p in posts:
