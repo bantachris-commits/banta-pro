@@ -42,11 +42,16 @@ After reviewing the content, change `status: draft` to `status: published` and m
 
 See `DOT-INSTRUCTIONS.md` for copy/paste instructions. Connect GitHub only if available and grant access to the website repo, not unrelated work repositories. Test that the agent can create branches and PRs; read-only GitHub access alone cannot publish. If writes are unavailable, ask the Dot to produce a Markdown file for manual upload. Keep publishing gated by your review initially.
 
+## Project pages
+
+`pages/<slug>.html` becomes `banta.pro/<slug>/` with the shared header, footer and theme. Files it needs (icons, share image) go in `site/<slug>/`. The Promptodactyl bookmarklet itself is `pages/promptodactyl.bookmarklet.txt`; to update it, replace that file with a new build.
+
 ## Structure
 
 - `site/index.html`: portfolio template (maintain the two adjacent NOTES markers).
 - `site/logo.svg`: favicon/logo vector, matching the bold monogram in the homepage.
 - `posts/`: Markdown source.
+- `pages/`: standalone project pages.
 - `scripts/build.py`: validates front matter, generates pages and RSS, excludes drafts.
 - `.github/workflows/pages.yml`: CI + GitHub Pages deployment.
 

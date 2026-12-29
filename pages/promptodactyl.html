@@ -1,0 +1,162 @@
+---
+title: Promptodactyl
+summary: Turn any web form into an AI prompt. A free bookmarklet that reads the fields on a page and helps you ask AI for a form filler, an alert or a small browser tool.
+---
+<style>
+.pd-hero{display:grid;grid-template-columns:1.25fr .9fr;gap:52px;align-items:center;padding:56px 0 60px}
+.pd-hero h1{font-size:clamp(40px,5.6vw,70px);line-height:1.04;letter-spacing:-.06em;font-weight:800;margin:20px 0 14px}
+.pd-hero .pd-tag{font-size:clamp(21px,2.4vw,27px);line-height:1.35;letter-spacing:-.03em;font-weight:700;color:var(--accent);margin:0 0 18px}
+.pd-hero .pd-lead{font-size:18px;color:var(--muted);max-width:580px;margin:0 0 14px}
+.pd-aside{font-size:14px;color:var(--muted);margin:0}
+.pd-install{background:var(--hero);color:var(--hero-ink);border-radius:19px;padding:30px 32px}
+.pd-install img{display:block;width:96px;height:96px;margin-bottom:22px}
+.pd-install h2{font-size:23px;line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
+.pd-install p{font-size:14px;margin:16px 0 0;opacity:.85}
+.pd-mark{display:inline-block;background:#ffe14a;color:#10243e;font-weight:750;font-size:19px;letter-spacing:-.02em;padding:13px 24px;border-radius:8px;cursor:grab}
+.pd-mark:hover{color:#10243e;background:#ffe96f}
+.pd-mark:focus-visible,.pd-copy:focus-visible{outline-color:var(--lime)}
+.pd-copy{background:none;border:0;padding:0;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:4px;color:inherit}
+.pd-section h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.05em;font-weight:780;margin:0 0 12px}
+.pd-section>p{color:var(--muted);max-width:680px;margin:0 0 26px}
+.pd-demo{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+.pd-panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:25px 27px;min-width:0}
+.pd-panel h3{font-size:19px;letter-spacing:-.035em;line-height:1.3;margin:0 0 18px}
+.pd-fields{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px}
+.pd-fields .wide{grid-column:1/-1}
+.pd-fields>div>label,.pd-fields legend{display:block;font-size:13px;font-weight:650;margin-bottom:5px;padding:0}
+.pd-fields input:not([type=radio],[type=checkbox]),.pd-fields select,.pd-fields textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.pd-fields textarea{min-height:74px;resize:vertical;display:block}
+.pd-fields :is(input,select,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pd-fields fieldset{border:0;margin:0;padding:0}
+.pd-opt{display:inline-flex;align-items:center;gap:7px;font-size:15px;margin-right:18px}
+.pd-panel table{width:100%;border-collapse:collapse;font-size:15px}
+.pd-panel th{text-align:left;font-size:13px;color:var(--muted);font-weight:650}
+.pd-panel :is(th,td){padding:9px 0;border-bottom:1px solid var(--line)}
+.pd-panel :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pd-panel td:last-child{font-weight:700}
+.pd-panel p{font-size:14px;color:var(--muted);margin:16px 0 0}
+.pd-out{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start}
+.pd-out ol{margin:0;padding-left:20px;color:var(--muted)}.pd-out li{margin:0 0 13px;padding-left:5px}.pd-out li strong{color:var(--ink)}
+.pd-out figure{margin:0;min-width:0}
+.pd-out pre{margin:0;padding:20px 22px;background:var(--paper);border:1px solid var(--line);border-radius:14px;font:12.5px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto}
+.pd-out figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+.pd-fine ul{margin:0;padding-left:20px;max-width:760px;color:var(--muted)}.pd-fine li{margin:0 0 11px;padding-left:5px}.pd-fine strong{color:var(--ink)}
+@media(max-width:860px){.pd-hero,.pd-demo,.pd-out{grid-template-columns:1fr;gap:26px}.pd-hero{padding:36px 0 42px}}
+@media(max-width:470px){.pd-fields{grid-template-columns:1fr}.pd-panel{padding:20px}}
+</style>
+<div class="pd-hero">
+  <div>
+    <a class="blog-back" href="../index.html#projects">← Back to projects</a>
+    <h1>Promptodactyl</h1>
+    <p class="pd-tag">Turn any web form into an AI prompt.</p>
+    <p class="pd-lead">AI is pretty good at building small browser tools. It's a lot worse at guessing what the fields on your ticket form are called. Promptodactyl reads the page, saves the fields, and helps you write the prompt.</p>
+    <p class="pd-aside">Free. No account. Technically not a dinosaur.</p>
+  </div>
+  <div class="pd-install">
+    <img src="icon.svg" alt="" width="96" height="96">
+    <h2>Drag this to your bookmarks bar</h2>
+    <a class="pd-mark" id="pd-mark" href="{{include:promptodactyl.bookmarklet.txt}}">Promptodactyl</a>
+    <p>Or just click it to try it on this page.</p>
+    <p>Bar not showing? Press Ctrl+Shift+B, or ⌘+Shift+B on a Mac. If dragging won't cooperate, <button class="pd-copy" id="pd-copy" type="button">copy the code</button> and paste it in as a new bookmark's address.</p>
+  </div>
+</div>
+<section class="pd-section" id="demo">
+  <h2>Try it on a pretend ticket</h2>
+  <p>Open Promptodactyl and choose <strong>Save this page</strong>. Give a field or two a default, then check the Prompt tab.</p>
+  <div class="pd-demo">
+    <form class="pd-panel" id="pd-form" autocomplete="off">
+      <h3>TKT0042: Printer is haunted</h3>
+      <div class="pd-fields">
+        <div><label for="pd-assigned">Assigned to</label><input id="pd-assigned" name="assigned_to"></div>
+        <div><label for="pd-group">Assignment group</label><select id="pd-group" name="assignment_group"><option value="">Choose a group</option><option value="helpdesk">Help desk</option><option value="iam">Identity and access</option><option value="exorcism">Printer exorcisms</option></select></div>
+        <div><label for="pd-priority">Priority</label><select id="pd-priority" name="priority"><option value="">Choose a priority</option><option value="1">1 - High</option><option value="2">2 - Medium</option><option value="3">3 - Low</option></select></div>
+        <div><label for="pd-due">Due date</label><input id="pd-due" name="due_date" type="date"></div>
+        <fieldset class="wide"><legend>Contact by</legend><label class="pd-opt"><input type="radio" name="contact_by" value="email" checked> Email</label><label class="pd-opt"><input type="radio" name="contact_by" value="phone"> Phone</label></fieldset>
+        <div class="wide"><label for="pd-notes">Work notes</label><textarea id="pd-notes" name="work_notes"></textarea></div>
+        <div class="wide"><button class="btn primary" type="submit">Save ticket</button> <span id="pd-said" role="status"></span></div>
+      </div>
+    </form>
+    <div class="pd-panel">
+      <h3>Open tickets by queue</h3>
+      <table>
+        <thead><tr><th>Queue</th><th>Open</th></tr></thead>
+        <tbody><tr><td>Access requests</td><td>12</td></tr><tr><td>Password resets</td><td>87</td></tr><tr><td>Printers</td><td>3</td></tr></tbody>
+      </table>
+      <p>It isn't only for forms. Choose <strong>Pick from page</strong>, click the 87, then ask for an alert when it goes over 100.</p>
+    </div>
+  </div>
+</section>
+<section class="pd-section">
+  <h2>What you hand to the AI</h2>
+  <div class="pd-out">
+    <ol>
+      <li><strong>Save the page.</strong> You get each field's name, type, choices and how to find it. Add more pages from the same site if the job needs them.</li>
+      <li><strong>Set your values.</strong> Leave a field empty, keep what's on the page, or set your own default.</li>
+      <li><strong>Say what you want.</strong> Fill it in, warn me, copy it out, or describe something else. Choose a bookmarklet, an extension or a userscript.</li>
+      <li><strong>Paste the prompt</strong> into the AI tool you already use. You can also export the fields as JSON, Markdown or CSV.</li>
+    </ol>
+    <figure>
+      <pre tabindex="0">Build me a bookmarklet that fills in the web form fields listed in the data below.
+
+What it should do:
+- Fill every field that has a `value` in the data with that value.
+- If a field already has something in it, leave it alone.
+- Do not touch fields that have no `value`.
+- Do not submit or save the form. Leave it for me to check.
+- Afterwards show a short on-page message: how many fields were filled, and the label of any that failed.
+
+Requirements:
+- Work only on: `https://banta.pro/promptodactyl/*`. On any other page, do nothing and say why.
+- When setting a value, use the native value setter and dispatch bubbling `input` and `change` events so frameworks such as React and Angular notice. Confirm the value stuck.
+- Never read, store or send passwords or anything marked `sensitive`, and send nothing to any server.
+- …
+
+Field data:
+…
+{
+  "label": "Priority",
+  "type": "select",
+  "name": "priority",
+  "id": "pd-priority",
+  "selector": "#pd-priority",
+  "fallbackSelectors": [
+    "select[name=\"priority\"]",
+    "#pd-form &gt; div &gt; div:nth-of-type(3) &gt; select"
+  ],
+  "options": [
+    {
+      "value": "",
+      "label": "Choose a priority"
+    },
+    {
+      "value": "1",
+      "label": "1 - High"
+    },
+    {
+      "value": "2",
+      "label": "2 - Medium"
+    },
+    {
+      "value": "3",
+      "label": "3 - Low"
+    }
+  ],
+  "value": "1",
+  "valueLabel": "1 - High",
+  "valueSource": "default"
+}
+…</pre>
+      <figcaption>Part of the real prompt for the ticket above, with two defaults set.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="pd-section pd-fine" style="border-bottom:0">
+  <h2>The fine print, in a normal size</h2>
+  <ul>
+    <li><strong>It doesn't send anything anywhere.</strong> The bookmarklet makes no network requests. What you save stays in that site's storage in your browser, which means that site's own code could read it.</li>
+    <li><strong>It leaves passwords alone.</strong> Password boxes are never read. Fields that look private, like tokens and API keys, are skipped unless you choose to include them.</li>
+    <li><strong>Read the prompt before you paste it.</strong> Field names, dropdown choices and page addresses are in there. If it's a work system, follow your company's rules on AI tools.</li>
+    <li><strong>It has limits.</strong> Each site keeps its own list, and it can't read frames from other sites. It's only been tested in Chromium so far, so Chrome and Edge are your best bet. Phones don't have a bookmarks bar, but you can still try it here.</li>
+  </ul>
+</section>
+<script>(()=>{const mark=document.getElementById('pd-mark'),copy=document.getElementById('pd-copy'),say=t=>{copy.textContent=t;setTimeout(()=>copy.textContent='copy the code',2500)};copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mark.href);say('copied')}catch(e){say('copying was blocked')}});document.getElementById('pd-form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('pd-said').textContent='Saved nowhere. The printer is still haunted.'})})();</script>
