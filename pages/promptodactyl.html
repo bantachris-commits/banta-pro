@@ -92,7 +92,7 @@ summary: Turn any web form into an AI prompt. A free bookmarklet that reads the 
     <ol>
       <li><strong>Save the page.</strong> You get each field's name, type, choices and how to find it. Add more pages from the same site if the job needs them.</li>
       <li><strong>Set your values.</strong> Leave a field empty, keep what's on the page, or set your own default.</li>
-      <li><strong>Say what you want.</strong> Fill it in, warn me, copy it out, or describe something else. Choose a bookmarklet, an extension or a userscript.</li>
+      <li><strong>Say what you want.</strong> Fill it in, warn me, copy it out, or describe something else. Choose a bookmarklet, an extension or a userscript. It asks for a tool that works on any page with fields like yours, so one button can cover every ticket and not just the one you saved.</li>
       <li><strong>Paste the prompt</strong> into the AI tool you already use. You can also export the fields as JSON, Markdown or CSV.</li>
     </ol>
     <figure>
@@ -100,14 +100,15 @@ summary: Turn any web form into an AI prompt. A free bookmarklet that reads the 
 
 What it should do:
 - Fill every field that has a `value` in the data with that value.
-- If a field already has something in it, leave it alone.
+- Replace whatever is already in those fields.
 - Do not touch fields that have no `value`.
-- Do not submit or save the form. Leave it for me to check.
+- When every field with a `value` is filled and confirmed, press the "Save ticket" button. If one is missing or could not be filled, do not press it; tell me which one.
 - Afterwards show a short on-page message: how many fields were filled, and the label of any that failed.
 
 Requirements:
-- Work only on: `https://banta.pro/promptodactyl/*`. On any other page, do nothing and say why.
-- When setting a value, use the native value setter and dispatch bubbling `input` and `change` events so frameworks such as React and Angular notice. Confirm the value stuck.
+- Make it work on any page that has fields like these: other records, other forms, other sites. The addresses in the data only show where I found them, so do not check the address.
+- Recognize each field by its `name` or `id`, then by its visible label, then by `selector`. Ignore case, punctuation and required marks when comparing labels. Never pick a field by its position on the page (`nth-of-type`) unless its label matches too.
+- For dropdowns and radio buttons, match the choice by its visible text first and its value second, because values can differ between pages.
 - Never read, store or send passwords or anything marked `sensitive`, and send nothing to any server.
 - …
 
@@ -146,7 +147,7 @@ Field data:
   "valueSource": "default"
 }
 …</pre>
-      <figcaption>Part of the real prompt for the ticket above, with two defaults set.</figcaption>
+      <figcaption>Part of the real prompt for the ticket above, with two defaults set and the Save button chosen.</figcaption>
     </figure>
   </div>
 </section>
