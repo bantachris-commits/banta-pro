@@ -7,7 +7,7 @@ summary: Turn any web form into an AI prompt. A free bookmarklet that reads the 
 .pd-hero h1{font-size:clamp(40px,5.6vw,70px);line-height:1.04;letter-spacing:-.06em;font-weight:800;margin:20px 0 14px}
 .pd-hero .pd-tag{font-size:clamp(21px,2.4vw,27px);line-height:1.35;letter-spacing:-.03em;font-weight:700;color:var(--accent);margin:0 0 18px}
 .pd-hero .pd-lead{font-size:18px;color:var(--muted);max-width:580px;margin:0 0 14px}
-.pd-aside{font-size:14px;color:var(--muted);margin:0}
+.pd-aside{font-size:14px;color:var(--muted);margin:0}.pd-aside a,.pd-fine a{text-decoration:underline;text-underline-offset:4px}
 .pd-install{background:var(--hero);color:var(--hero-ink);border-radius:19px;padding:30px 32px}
 .pd-install img{display:block;width:96px;height:96px;margin-bottom:22px}
 .pd-install h2{font-size:23px;line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
@@ -50,7 +50,7 @@ summary: Turn any web form into an AI prompt. A free bookmarklet that reads the 
     <h1>Promptodactyl</h1>
     <p class="pd-tag">Turn any web form into an AI prompt.</p>
     <p class="pd-lead">AI is pretty good at building small browser tools. It's a lot worse at guessing what the fields on your ticket form are called. Promptodactyl reads the page, saves the fields, and helps you write the prompt.</p>
-    <p class="pd-aside">Free. No account. Technically not a dinosaur.</p>
+    <p class="pd-aside">Free and open source. No account. Technically not a dinosaur. <a href="https://github.com/bantachris-commits/promptodactyl" rel="noopener noreferrer" target="_blank">Source ↗</a></p>
   </div>
   <div class="pd-install">
     <img src="icon.svg" alt="" width="96" height="96">
@@ -158,6 +158,7 @@ Field data:
     <li><strong>It leaves passwords alone.</strong> Password boxes are never read. Fields that look private, like tokens and API keys, are skipped unless you choose to include them.</li>
     <li><strong>Read the prompt before you paste it.</strong> Field names, dropdown choices and page addresses are in there. If it's a work system, follow your company's rules on AI tools.</li>
     <li><strong>It has limits.</strong> Each site keeps its own list, and it can't read frames from other sites. It's only been tested in Chromium so far, so Chrome and Edge are your best bet. Phones don't have a bookmarks bar, but you can still try it here.</li>
+    <li><strong>There's an extension too.</strong> It works in Chrome and Edge, keeps pages from different sites in one list, and stays open as you move around. <a href="https://github.com/bantachris-commits/promptodactyl#get-it" rel="noopener noreferrer" target="_blank">Get it on GitHub ↗</a></li>
   </ul>
 </section>
 <script>(()=>{const mark=document.getElementById('pd-mark'),copy=document.getElementById('pd-copy'),say=t=>{copy.textContent=t;setTimeout(()=>copy.textContent='copy the code',2500)};copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mark.href);say('copied')}catch(e){say('copying was blocked')}});document.getElementById('pd-form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('pd-said').textContent='Saved nowhere. The printer is still haunted.'})})();</script>
